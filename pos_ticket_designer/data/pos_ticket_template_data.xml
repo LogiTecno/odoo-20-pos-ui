@@ -7,7 +7,7 @@
             <field name="type">pre_ticket</field>
             <field name="sequence">1</field>
             <field name="arch_content"><![CDATA[<div class="w-100 text-center">
-    <img t-if="image.get('logo')" t-att-src="image['logo']" class="mw-50 mb-2" alt="Logo"/>
+    <div t-if="image.get('ptd_logo')" class="w-100 mb-2"><img t-att-src="image['ptd_logo']" style="display: block; margin-left: auto; margin-right: auto; width: 224px; max-width: 100%; max-height: 224px; height: auto; object-fit: contain;" alt="Logotipo"/></div>
     <div class="text-large text-bold" t-out="company.get('name')"/>
     <div class="text-small" t-if="company.get('vat')">NIF: <t t-out="company['vat']"/></div>
     <div class="text-small">
@@ -71,7 +71,7 @@
             <field name="type">simplified</field>
             <field name="sequence">1</field>
             <field name="arch_content"><![CDATA[<div class="w-100 text-center">
-    <img t-if="image.get('logo')" t-att-src="image['logo']" class="mw-50 mb-2" alt="Logo"/>
+    <div t-if="image.get('ptd_logo')" class="w-100 mb-2"><img t-att-src="image['ptd_logo']" style="display: block; margin-left: auto; margin-right: auto; width: 224px; max-width: 100%; max-height: 224px; height: auto; object-fit: contain;" alt="Logotipo"/></div>
     <div class="text-large text-bold" t-out="company.get('name')"/>
     <div class="text-small" t-if="company.get('vat')">NIF: <t t-out="company['vat']"/></div>
     <div class="text-small">
@@ -167,7 +167,7 @@
             <field name="type">full</field>
             <field name="sequence">1</field>
             <field name="arch_content"><![CDATA[<div class="w-100 text-center">
-    <img t-if="image.get('logo')" t-att-src="image['logo']" class="mw-50 mb-2" alt="Logo"/>
+    <div t-if="image.get('ptd_logo')" class="w-100 mb-2"><img t-att-src="image['ptd_logo']" style="display: block; margin-left: auto; margin-right: auto; width: 224px; max-width: 100%; max-height: 224px; height: auto; object-fit: contain;" alt="Logotipo"/></div>
     <div class="text-large text-bold" t-out="company.get('name')"/>
     <div class="text-small" t-if="company.get('vat')">NIF: <t t-out="company['vat']"/></div>
     <div class="text-small">

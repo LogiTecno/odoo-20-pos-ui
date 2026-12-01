@@ -29,6 +29,16 @@
                             </div>
                         </div>
                     </setting>
+                    <setting id="ptd_logo" string="Logotipo del ticket"
+                             help="Centrado arriba, unos 35 mm de ancho en papel de 80 mm. Si no subes uno se usa el logotipo estándar del ticket (TPV o compañía).">
+                        <field name="pos_ptd_show_logo"/>
+                        <div class="content-group" invisible="not pos_ptd_show_logo">
+                            <div class="row mt8">
+                                <label for="pos_ptd_ticket_logo" string="Logotipo propio" class="col-lg-5 o_light_label"/>
+                                <field name="pos_ptd_ticket_logo" widget="image" class="w-auto" options="{'size': [0, 90]}"/>
+                            </div>
+                        </div>
+                    </setting>
                     <setting id="ptd_rules" string="Cuándo se usa la factura completa"
                              help="Tras el cobro se imprime la factura completa si el pedido se factura, si el cliente tiene NIF (opcional) o si se supera el límite; si no, la simplificada.">
                         <div class="content-group">

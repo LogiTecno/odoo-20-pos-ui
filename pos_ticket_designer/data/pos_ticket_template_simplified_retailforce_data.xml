@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Plantilla de factura simplificada «RetailForce» (VERI*FACTU).
+        Sigue el artículo de RetailForce «VERI*FACTU: requisitos del documento en España»
+        (https://support.retailforce.cloud/hc/es/articles/34684470819729) y las fuentes oficiales:
+        Orden HAC/1177/2024 (arts. 20 y 21) y el documento de la AEAT «Detalle de las especificaciones
+        técnicas del código QR de la factura» (v0.5.0).
+          - «QR tributario:» centrado encima del QR, separado 48 px (≥ 6 mm, recomendado).
+          - QR de 248 x 248 px: 38,75 mm con la convención 512 px = 80 mm y 31 mm en una impresora
+            de 203 ppp (8 puntos/mm); queda entre 30x30 y 40x40 mm en ambos casos.
+            Nivel de corrección M. Espacio libre ≥ 6 mm en los cuatro lados.
+          - «VERI*FACTU» justo debajo del QR, centrado.
+          - El texto del QR y la leyenda van en text-large (30 px), el tamaño más grande de los datos
+            de la factura, así que nunca son más pequeños que el resto.
+          - El bloque del QR va al principio, antes del resto del contenido (AEAT, apartado 3).
+          - Desglose de base imponible y cuota por cada tipo de IVA; serie y número visibles.
+        Origen del QR: image['ptd_vf_qr'] y extra_data['ptd_vf_url'] los calcula este módulo a partir
+        del campo estándar pos.order.l10n_es_edi_verifactu_qr_code (módulo l10n_es_edi_verifactu_pos).
+        Sin ese dato (módulo no instalado, pedido aún no registrado en la AEAT) no se imprime el bloque
+        del QR ni la leyenda, y no queda hueco.
+        noupdate="1": se crea al instalar o actualizar (-u) y después respeta los cambios del usuario.
+    -->
+    <data noupdate="1">
+        <record id="ticket_template_simplified_retailforce" model="pos.ticket.template">
+            <field name="name">Factura simplificada - RetailForce</field>
+            <field name="type">simplified</field>
+            <field name="sequence">4</field>
+            <field name="description">Factura simplificada con los elementos VERI*FACTU del artículo de RetailForce: «QR tributario:», QR fiscal de 30-40 mm, leyenda «VERI*FACTU», serie y número, y desglose de IVA por tipo.</field>
+            <field name="arch_content"><![CDATA[<div t-if="image.get('ptd_vf_qr')" class="w-100 text-center" style="padding-top: 8px; padding-bottom: 48px; border-bottom: 1px dashed #000000;">
+    <div class="text-large text-bold">QR tributario:</div>
+    <img t-att-src="image['ptd_vf_qr']" style="display: block; margin-top: 48px; margin-bottom: 48px; margin-left: auto; margin-right: auto; width: 248px; height: 248px; image-rendering: pixelated;" alt="QR tributario"/>
+    <div class="text-large text-bold">VERI*FACTU</div>
+</div>
+<div t-if="image.get('ptd_vf_qr')" style="height: 16px;"/>
+<div class="w-100 text-center">
+    <div t-if="image.get('ptd_logo')" class="w-100 mb-2"><img t-att-src="image['ptd_logo']" style="display: block; margin-left: auto; margin-right: auto; width: 224px; max-width: 100%; max-height: 224px; height: auto; object-fit: contain;" alt="Logotipo"/></div>
+    <div class="text-large text-bold" t-out="company.get('name')"/>
+    <div class="text-normal" t-if="company.get('vat')">NIF: <t t-out="company['vat']"/></div>
+    <div class="text-normal">
+        <t t-out="company.get('street')"/>
+        <t t-if="company.get('zip') or company.get('city')"><br/><t t-out="company.get('zip')"/> <t t-out="company.get('city')"/></t>
+    </div>
+    <div class="text-normal" t-if="config.get('phone')">Tel: <t t-out="config['phone']"/></div>
+    <div t-if="config.get('receipt_header')" class="text-normal mt-1" style="white-space:pre-line" t-out="config['receipt_header']"/>
+</div>
+<div class="w-100 text-center text-large text-bold mt-3">FACTURA SIMPLIFICADA</div>
+<table class="w-100 text-normal mt-2">
+    <tbody>
+        <tr t-if="extra_data.get('ptd_doc_series')">
+            <td class="text-start">Serie:</td>
+            <td class="text-end text-bold" t-out="extra_data['ptd_doc_series']"/>
+        </tr>
+        <tr>
+            <td class="text-start">Número:</td>
+            <td class="text-end text-bold" t-out="extra_data.get('ptd_doc_seq') or extra_data.get('ptd_document_number')"/>
+        </tr>
+        <tr>
+            <td class="text-start">Fecha expedición:</td>
+            <td class="text-end" t-out="extra_data.get('formated_date_order')"/>
+        </tr>
+        <tr t-if="extra_data.get('cashier_name')">
+            <td class="text-start">Atendido por:</td>
+            <td class="text-end" t-out="extra_data['cashier_name']"/>
+        </tr>
+    </tbody>
+</table>
+<table class="w-100 mt-3 text-normal" style="table-layout: fixed; border-collapse: collapse;">
+    <thead>
+        <tr class="text-bold" style="border-bottom: 1px solid #000000;">
+            <td class="text-start top" style="width: 14%;">Cant.</td>
+            <td class="text-start top" style="width: 58%; padding-right: 4px;">Descripción</td>
+            <td class="text-end top" style="width: 28%;">Importe</td>
+        </tr>
+    </thead>
+    <tbody>
+        <t t-foreach="lines" t-as="line">
+            <tr t-if="line.get('combo_parent_id')">
+                <td class="top"/>
+                <td class="text-start top text-break" colspan="2">- <t t-out="line['qty']"/> x <t t-out="line['product_data']['display_name']"/></td>
+            </tr>
+            <tr t-else="">
+                <td class="text-start top font-monospace" t-out="line['qty']"/>
+                <td class="text-start top text-break" style="padding-right: 4px;" t-out="line['product_data']['display_name']"/>
+                <td class="text-end top font-monospace" t-out="line['price_subtotal_incl']"/>
+            </tr>
+            <tr t-if="line.get('discount') and not line.get('combo_parent_id')">
+                <td/>
+                <td class="text-start top" colspan="2">Descuento <t t-out="line['discount']"/> % (sin descuento: <t t-out="line.get('no_discount_price')"/>)</td>
+            </tr>
+            <tr t-if="line.get('customer_note')">
+                <td/>
+                <td class="text-start top" colspan="2">Nota: <t t-out="line['customer_note']"/></td>
+            </tr>
+        </t>
+    </tbody>
+</table>
+<table class="w-100 mt-2" style="border-top: 1px dashed #000000;">
+    <tbody>
+        <tr t-if="extra_data['prices'].get('discount_amount')" class="text-normal">
+            <td class="text-start">Descuentos</td>
+            <td class="text-end font-monospace" t-out="extra_data['prices']['discount_amount']"/>
+        </tr>
+        <tr t-if="extra_data['prices'].get('rounding_amount')" class="text-normal">
+            <td class="text-start">Redondeo</td>
+            <td class="text-end font-monospace" t-out="extra_data['prices']['rounding_amount']"/>
+        </tr>
+        <tr class="text-large text-bold">
+            <td class="text-start">TOTAL</td>
+            <td class="text-end font-monospace" t-out="extra_data['prices']['total_amount']"/>
+        </tr>
+    </tbody>
+</table>
+<div class="w-100 text-end text-normal">IVA incluido</div>
+<div class="w-100 text-normal text-bold mt-3">Desglose de IVA</div>
+<table class="w-100 text-normal" style="table-layout: fixed; border-collapse: collapse;">
+    <thead>
+        <tr class="text-bold" style="border-bottom: 1px solid #000000;">
+            <td class="text-start" style="width: 34%;">Tipo IVA</td>
+            <td class="text-end" style="width: 36%;">Base imp.</td>
+            <td class="text-end" style="width: 30%;">Cuota</td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr t-foreach="extra_data['prices'].get('taxes') or []" t-as="tax">
+            <td class="text-start" t-out="tax['name']"/>
+            <td class="text-end font-monospace" t-out="tax['amount_base']"/>
+            <td class="text-end font-monospace" t-out="tax['amount']"/>
+        </tr>
+        <tr class="text-bold" style="border-top: 1px solid #000000;">
+            <td class="text-start">Total</td>
+            <td class="text-end font-monospace" t-out="extra_data['prices']['subtotal_amount']"/>
+            <td class="text-end font-monospace" t-out="extra_data['prices']['tax_amount']"/>
+        </tr>
+    </tbody>
+</table>
+<table class="w-100 text-normal mt-3" t-if="payments">
+    <tbody>
+        <tr t-foreach="payments" t-as="payment">
+            <td class="text-start" t-out="payment['payment_method_data']['name']"/>
+            <td class="text-end font-monospace" t-out="payment['amount']"/>
+        </tr>
+        <tr t-if="extra_data.get('change_amount')">
+            <td class="text-start">Cambio</td>
+            <td class="text-end font-monospace" t-out="extra_data['change_amount']"/>
+        </tr>
+    </tbody>
+</table>
+<div t-if="config.get('receipt_footer')" class="w-100 text-center text-normal mt-3" style="white-space:pre-line" t-out="config['receipt_footer']"/>
+<div class="w-100 text-center text-normal mt-2">Gracias por su visita</div>
+]]></field>
+        </record>
+    </data>
+</odoo>

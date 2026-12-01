@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "TPV - Diseñador de plantillas de ticket",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "category": "Sales/Point of Sale",
     "summary": "Plantillas QWeb editables para pre-ticket, factura simplificada y "
                "factura completa en el TPV (impresión ESC/POS incluida).",
@@ -26,6 +26,10 @@ Diseñador de plantillas de ticket para el TPV de Odoo 20
     "data": [
         "security/ir.model.access.csv",
         "data/pos_ticket_template_data.xml",
+        "data/pos_ticket_template_simplified_2_data.xml",
+        "data/pos_ticket_template_simplified_3_data.xml",
+        "data/pos_ticket_template_simplified_retailforce_data.xml",
+        "data/pos_ticket_template_upgrade.xml",
         "views/pos_ticket_template_views.xml",
         "views/res_config_settings_views.xml",
     ],

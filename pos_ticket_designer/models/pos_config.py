@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import api, fields, models
+from odoo.tools.image import image_data_uri
 
 PTD_CONFIG_FIELDS = [
     "ptd_pre_ticket_template_id",
@@ -7,6 +8,8 @@ PTD_CONFIG_FIELDS = [
     "ptd_full_template_id",
     "ptd_simplified_invoice_limit",
     "ptd_full_if_partner_vat",
+    "ptd_show_logo",
+    "ptd_ticket_logo",
 ]
 
 TEMPLATE_DOMAIN = "[('type', '=', '%s'), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"
@@ -45,6 +48,26 @@ class PosConfig(models.Model):
              "plantilla de factura completa. Si no, solo cuando el pedido se marca «Facturar» "
              "o supera el límite.",
     )
+
+    ptd_show_logo = fields.Boolean(
+        string="Mostrar logotipo en el ticket", default=True,
+        help="Muestra el logotipo centrado arriba en las plantillas de ticket del diseñador.",
+    )
+    ptd_ticket_logo = fields.Image(
+        string="Logotipo del ticket", max_width=1024, max_height=1024,
+        help="Logotipo específico para las plantillas de ticket (se imprime a unos 35 mm de ancho "
+             "en papel de 80 mm). Si está vacío se usa el logotipo estándar del ticket de Odoo "
+             "(«Receipt logo» del TPV: logo personalizado del TPV o, si no, el de la compañía). "
+             "Recomendado: imagen en blanco y negro con fondo blanco.",
+    )
+
+    def _ptd_get_logo_data_uri(self):
+        """Logotipo para la plantilla: propio del diseñador > logo estándar del ticket."""
+        self.ensure_one()
+        if not self.ptd_show_logo:
+            return False
+        logo = self.ptd_ticket_logo or self.logo
+        return image_data_uri(logo) if logo else False
 
     def _ptd_get_selected_templates(self):
         templates = self.env["pos.ticket.template"]

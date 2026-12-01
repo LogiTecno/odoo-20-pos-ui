@@ -129,8 +129,8 @@
                                     </tr>
                                     <tr>
                                         <td><code>image</code></td>
-                                        <td>Imágenes: <code>logo</code> (logo del ticket) e <code>invoice_qr_code</code> (QR de autofacturación).</td>
-                                        <td><code>&lt;img t-if="image.get('logo')" t-att-src="image['logo']"/&gt;</code></td>
+                                        <td>Imágenes: <code>ptd_logo</code> (logotipo de las plantillas: el «Logotipo del ticket» de Ajustes &gt; Plantillas de ticket o, si no hay, el logotipo estándar del ticket del TPV/compañía; <code>False</code> si está desactivado), <code>logo</code> (logotipo estándar de Odoo) , <code>invoice_qr_code</code> (QR de autofacturación) y <code>ptd_vf_qr</code> (QR tributario VERI*FACTU, nivel M, solo si el pedido está registrado en la AEAT con <code>l10n_es_edi_verifactu_pos</code>; con él, <code>extra_data['ptd_vf_url']</code>, <code>ptd_doc_series</code> y <code>ptd_doc_seq</code>). Las imágenes van en base64, así que funcionan sin conexión.</td>
+                                        <td><code>&lt;div t-if="image.get('ptd_logo')"&gt;&lt;img t-att-src="image['ptd_logo']" style="width: 224px; max-width: 100%; height: auto;"/&gt;&lt;/div&gt;</code></td>
                                     </tr>
                                     <tr>
                                         <td><code>conditions</code></td>

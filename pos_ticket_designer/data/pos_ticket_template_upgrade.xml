@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Se ejecuta en cada instalación y actualización (-u) del módulo: actualiza el bloque
+        de logotipo de las plantillas ya existentes (p. ej. las de datos noupdate creadas en
+        versiones anteriores) solo si conservan el bloque original sin modificar.
+    -->
+    <function model="pos.ticket.template" name="_ptd_upgrade_logo_block"/>
+</odoo>

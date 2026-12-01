@@ -159,6 +159,34 @@ class PosTicketTemplate(models.Model):
         return vals_list
 
     # ------------------------------------------------------------------
+    # Migración de plantillas existentes (bases ya instaladas)
+    # ------------------------------------------------------------------
+    _PTD_OLD_LOGO_BLOCK = (
+        """<img t-if="image.get('logo')" t-att-src="image['logo']" class="mw-50 mb-2" alt="Logo"/>"""
+    )
+    _PTD_NEW_LOGO_BLOCK = (
+        """<div t-if="image.get('ptd_logo')" class="w-100 mb-2"><img t-att-src="image['ptd_logo']" """
+        """style="display: block; margin-left: auto; margin-right: auto; width: 224px; max-width: 100%; """
+        """max-height: 224px; height: auto; object-fit: contain;" alt="Logotipo"/></div>"""
+    )
+
+    @api.model
+    def _ptd_upgrade_logo_block(self):
+        """Sustituye el bloque de logo antiguo por el nuevo (logo configurable, ~35 mm).
+
+        Se llama desde data/pos_ticket_template_upgrade.xml en cada instalación o
+        actualización. Solo toca las plantillas que conservan exactamente el bloque
+        original, así que es idempotente y respeta las plantillas ya personalizadas.
+        """
+        templates = self.with_context(active_test=False).search(
+            [("arch_content", "like", "image.get('logo')")])
+        for template in templates:
+            if self._PTD_OLD_LOGO_BLOCK in (template.arch_content or ""):
+                template.arch_content = template.arch_content.replace(
+                    self._PTD_OLD_LOGO_BLOCK, self._PTD_NEW_LOGO_BLOCK)
+        return True
+
+    # ------------------------------------------------------------------
     # Vista previa en el backend (render en servidor con ir.qweb)
     # ------------------------------------------------------------------
     def _ptd_find_preview_order(self):

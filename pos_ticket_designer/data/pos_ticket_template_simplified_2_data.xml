@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Segunda plantilla de factura simplificada (diseño alternativo con columnas
+        Cantidad / Descripción / Precio / Total; «Precio» = precio unitario con IVA).
+        Va en un archivo propio con noupdate="1": al actualizar el módulo (-u) en una base
+        ya instalada, Odoo crea los registros noupdate que todavía no existen (no tienen
+        xmlid), así que esta plantilla se crea; lo que noupdate impide es sobrescribir
+        después los cambios que el usuario haga en ella.
+    -->
+    <data noupdate="1">
+        <record id="ticket_template_simplified_2" model="pos.ticket.template">
+            <field name="name">Factura simplificada - Plantilla 2</field>
+            <field name="type">simplified</field>
+            <field name="sequence">2</field>
+            <field name="arch_content"><![CDATA[<div class="w-100 text-center">
+    <div t-if="image.get('ptd_logo')" class="w-100 mb-2"><img t-att-src="image['ptd_logo']" style="display: block; margin-left: auto; margin-right: auto; width: 224px; max-width: 100%; max-height: 224px; height: auto; object-fit: contain;" alt="Logotipo"/></div>
+    <div class="text-large text-bold" t-out="company.get('name')"/>
+    <div class="text-small" t-if="company.get('vat')">NIF: <t t-out="company['vat']"/></div>
+    <div class="text-small">
+        <t t-out="company.get('street')"/>
+        <t t-if="company.get('zip') or company.get('city')"><br/><t t-out="company.get('zip')"/> <t t-out="company.get('city')"/></t>
+    </div>
+    <div class="text-small" t-if="config.get('phone')">Tel: <t t-out="config['phone']"/></div>
+    <div t-if="config.get('receipt_header')" class="text-small mt-1" style="white-space:pre-line" t-out="config['receipt_header']"/>
+</div>
+<div class="w-100 text-center text-large text-bold mt-3">FACTURA SIMPLIFICADA</div>
+<div class="w-100 text-center text-normal">Nº: <t t-out="extra_data.get('ptd_document_number')"/></div>
+<div class="w-100 text-small mt-2">
+    <div>Fecha: <t t-out="extra_data.get('formated_date_order')"/></div>
+    <div t-if="extra_data.get('cashier_name')">Atendido por: <t t-out="extra_data['cashier_name']"/></div>
+</div>
+<table class="w-100 mt-3 text-small" style="table-layout: fixed; border-collapse: collapse;">
+    <thead>
+        <tr class="text-bold" style="border-bottom: 1px solid #000000;">
+            <td class="text-start top" style="width: 19%; padding-right: 6px;">Cantidad</td>
+            <td class="text-start top" style="width: 41%; padding-right: 4px;">Descripción</td>
+            <td class="text-end top" style="width: 20%; padding-right: 4px;">Precio</td>
+            <td class="text-end top" style="width: 20%;">Total</td>
+        </tr>
+    </thead>
+    <tbody>
+        <t t-foreach="lines" t-as="line">
+            <tr t-if="line.get('combo_parent_id')">
+                <td class="top"/>
+                <td class="text-start top text-break" colspan="3">- <t t-out="line['qty']"/> x <t t-out="line['product_data']['display_name']"/></td>
+            </tr>
+            <tr t-else="">
+                <td class="text-start top font-monospace" style="padding-right: 6px;" t-out="line['qty']"/>
+                <td class="text-start top text-break" style="padding-right: 4px;" t-out="line['product_data']['display_name']"/>
+                <td class="text-end top font-monospace" style="padding-right: 4px;" t-out="line.get('unit_price')"/>
+                <td class="text-end top font-monospace" t-out="line['price_subtotal_incl']"/>
+            </tr>
+            <tr t-if="line.get('discount') and not line.get('combo_parent_id')">
+                <td/>
+                <td class="text-start top" colspan="3">Descuento <t t-out="line['discount']"/> % (sin descuento: <t t-out="line.get('no_discount_price')"/>)</td>
+            </tr>
+            <tr t-if="line.get('customer_note')">
+                <td/>
+                <td class="text-start top" colspan="3">Nota: <t t-out="line['customer_note']"/></td>
+            </tr>
+        </t>
+    </tbody>
+</table>
+<table class="w-100 mt-2" style="border-top: 1px dashed #000000;">
+    <tbody>
+        <tr t-if="extra_data['prices'].get('discount_amount')" class="text-normal">
+            <td class="text-start">Descuentos</td>
+            <td class="text-end font-monospace" t-out="extra_data['prices']['discount_amount']"/>
+        </tr>
+        <tr class="text-normal">
+            <td class="text-start">Base imponible</td>
+            <td class="text-end font-monospace" t-out="extra_data['prices']['subtotal_amount']"/>
+        </tr>
+        <tr class="text-normal">
+            <td class="text-start">Cuota IVA</td>
+            <td class="text-end font-monospace" t-out="extra_data['prices']['tax_amount']"/>
+        </tr>
+        <tr t-if="extra_data['prices'].get('rounding_amount')" class="text-normal">
+            <td class="text-start">Redondeo</td>
+            <td class="text-end font-monospace" t-out="extra_data['prices']['rounding_amount']"/>
+        </tr>
+        <tr class="text-large text-bold">
+            <td class="text-start">TOTAL</td>
+            <td class="text-end font-monospace" t-out="extra_data['prices']['total_amount']"/>
+        </tr>
+    </tbody>
+</table>
+<div class="w-100 text-end text-small">IVA incluido</div>
+<table class="w-100 text-small mt-2" t-if="extra_data.get('prices') and extra_data['prices'].get('taxes')">
+    <thead>
+        <tr>
+            <td class="text-start w-50 text-bold">Tipo IVA</td>
+            <td class="text-end w-25 text-bold">Base</td>
+            <td class="text-end w-25 text-bold">Cuota</td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr t-foreach="extra_data['prices']['taxes']" t-as="tax">
+            <td class="text-start" t-out="tax['name']"/>
+            <td class="text-end font-monospace" t-out="tax['amount_base']"/>
+            <td class="text-end font-monospace" t-out="tax['amount']"/>
+        </tr>
+    </tbody>
+</table>
+<table class="w-100 text-normal mt-2" t-if="payments">
+    <tbody>
+        <tr t-foreach="payments" t-as="payment">
+            <td class="text-start" t-out="payment['payment_method_data']['name']"/>
+            <td class="text-end font-monospace" t-out="payment['amount']"/>
+        </tr>
+        <tr t-if="extra_data.get('change_amount')">
+            <td class="text-start">Cambio</td>
+            <td class="text-end font-monospace" t-out="extra_data['change_amount']"/>
+        </tr>
+    </tbody>
+</table>
+<div t-if="conditions.get('display_qr_code') and image.get('invoice_qr_code')" class="w-100 text-center mt-3">
+    <img t-att-src="image['invoice_qr_code']" style="width: 40%;" alt="QR"/>
+</div>
+<div t-if="config.get('receipt_footer')" class="w-100 text-center text-small mt-2" style="white-space:pre-line" t-out="config['receipt_footer']"/>
+<div class="w-100 text-center text-small mt-2">Gracias por su visita</div>
+
+]]></field>
+        </record>
+    </data>
+</odoo>

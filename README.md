@@ -60,7 +60,30 @@ pos_cajas_custom/
    (Por línea de comandos: `odoo -d <base_de_datos> -i pos_cajas_custom`.)
 4. Para actualizar tras cambios: `odoo -d <base_de_datos> -u pos_cajas_custom`.
 
-## Uso
+## Plantilla RetailForce (VERI*FACTU)
+
+Basada en el artículo de RetailForce «VERI*FACTU: requisitos del documento en España»
+(<https://support.retailforce.cloud/hc/es/articles/34684470819729>), contrastado con la Orden HAC/1177/2024
+(arts. 20 y 21) y el documento de la AEAT «Detalle de las especificaciones técnicas del código QR de la factura».
+
+- **«QR tributario:»** centrado encima del QR, con 48 px de separación (6 mm o más, el valor recomendado;
+  el mínimo es 2 mm). Texto y leyenda en `text-large` (30 px), el tamaño mayor de los datos del ticket.
+- **QR** de 248 × 248 px, nivel de corrección M: 38,75 mm con la convención 512 px = 80 mm y 31 mm en
+  una impresora de 203 ppp (8 puntos/mm); dentro de 30-40 mm en ambos casos. Espacio en blanco ≥ 6 mm
+  alrededor. Comprueba con una regla en tu impresora: si imprime a otra resolución, ajusta el ancho.
+- **«VERI*FACTU»** justo debajo del QR, centrado. El bloque va al principio del ticket (AEAT, apartado 3).
+- **Origen del QR**: el módulo estándar `l10n_es_edi_verifactu_pos` calcula `pos.order.l10n_es_edi_verifactu_qr_code`
+  cuando el pedido se ha registrado en la AEAT. Ese campo es una ruta `/report/barcode/?…&value=<URL AEAT>`;
+  este módulo extrae la URL de cotejo (`…/ValidarQR?nif=…&numserie=…&fecha=…&importe=…`) y genera el QR con
+  nivel M como imagen base64: `image['ptd_vf_qr']` (también `extra_data['ptd_vf_url']`). En el TPV se hace
+  en JS (`generateQRCodeDataUrl`), sin llamar al servidor. Si no hay dato (módulo no instalado o pedido
+  aún sin registrar) no se imprime el bloque del QR ni la leyenda, y no queda hueco. El módulo no
+  fabrica nunca una URL propia: el QR solo debe imprimirse si el registro existe en la AEAT.
+- **Serie y número**: `extra_data['ptd_doc_series']` y `extra_data['ptd_doc_seq']`, separados por la última «/».
+  Con VERI*FACTU se usa el número que Odoo registra en la AEAT (`numserie` del QR, o el de la factura, o
+  `<id del TPV>/<secuencia de 6 cifras>` en simplificadas); sin VERI*FACTU, el nº de documento habitual.
+- **Desglose de IVA**: una fila por tipo (`extra_data['prices']['taxes']`) con base imponible y cuota, y total.
+
 
 1. **Punto de venta → Configuración → Ajustes**, elige el TPV en la cabecera y configura el
    bloque **«Diseño TPV Cajas»** (también disponible en la pestaña «Diseño TPV Cajas» de la ficha
@@ -103,6 +126,9 @@ Plantillas QWeb editables para los tickets del TPV de Odoo 20, con tres tipos:
 |------|-------------------|
 | **Pre-ticket / pro forma** | Antes de cobrar (botón «Cuenta» / imprimir el pedido sin pagar). Incluye la leyenda «DOCUMENTO NO VÁLIDO COMO FACTURA». |
 | **Factura simplificada** | Tras el cobro, cuando no corresponde factura completa. Muestra nº de factura simplificada, NIF del emisor, desglose de IVA e «IVA incluido». |
+| **Factura simplificada - Plantilla 2** | Diseño alternativo de la simplificada: tabla de líneas con cabecera Cantidad / Descripción / Precio / Total, donde «Precio» es el precio unitario con IVA (descuentos y notas en sublínea). Se elige en Ajustes en lugar de la plantilla 1. |
+| **Factura simplificada - Plantilla 3** | Diseño compacto de la simplificada: columnas C. / Descripción / Precio, donde «Precio» es el precio unitario con IVA (sin total por línea; p. ej. «2  Bolitana de chocolate  1,85»). Descripción a la izquierda, C. y Precio a la derecha; descuentos, notas y combos en línea aparte. Tipografía 8-10 pt (≈ 18-22 px en ticket de 512 px = 80 mm; 1 pt ≈ 2,26 px) con negrita en nombre del negocio, número y TOTAL. Se elige en Ajustes en lugar de la plantilla 1 o 2. |
+| **Factura simplificada - RetailForce** | Simplificada con los elementos VERI*FACTU del artículo de RetailForce: bloque «QR tributario:» + QR fiscal + «VERI*FACTU» al principio del ticket, serie y número por separado, fecha de expedición, NIF y razón social, líneas Cant. / Descripción / Importe, TOTAL y desglose de base imponible y cuota por cada tipo de IVA. Ver «Plantilla RetailForce (VERI*FACTU)». Aparece en la lista después de la plantilla 3. |
 | **Factura completa** | Tras el cobro si el pedido se marca «Facturar», si el cliente tiene NIF (opcional) o si el importe supera el límite de la factura simplificada. Incluye nombre, NIF y dirección del cliente. |
 
 ## Estructura
@@ -112,9 +138,12 @@ pos_ticket_designer/
 ├── __init__.py / __manifest__.py / hooks.py
 ├── security/ir.model.access.csv             # Lectura usuario TPV, escritura responsable TPV
 ├── data/pos_ticket_template_data.xml         # 3 plantillas por defecto (noupdate)
+├── data/pos_ticket_template_simplified_2_data.xml / _3_data.xml  # Simplificada plantillas 2 y 3 (noupdate)
+├── data/pos_ticket_template_simplified_retailforce_data.xml  # Simplificada «RetailForce» VERI*FACTU (noupdate)
+├── data/pos_ticket_template_upgrade.xml      # Actualiza el bloque de logotipo en bases ya instaladas
 ├── models/
 │   ├── pos_ticket_template.py   # Modelo pos.ticket.template + vista QWeb sincronizada + vista previa
-│   ├── pos_config.py            # Plantilla por tipo, límite y regla «completa si hay NIF»
+│   ├── pos_config.py            # Plantilla por tipo, límite, regla «completa si hay NIF» y logotipo
 │   ├── res_config_settings.py   # Campos related para Ajustes
 │   ├── pos_session.py           # Carga pos.ticket.template en el TPV
 │   ├── ir_ui_view.py            # Envía el QWeb de las plantillas elegidas al TPV
@@ -138,6 +167,24 @@ pos_ticket_designer/
 - En el servidor (ticket por e-mail, impresión desde backend) se usa la misma vista con `ir.qweb`.
 - Si no hay plantilla seleccionada, la plantilla no se carga o su render falla, se usa el ticket
   estándar de Odoo.
+
+## Logotipo
+
+Todas las plantillas de datos (pre-ticket, simplificada 1, 2 y 3 y completa) imprimen el logotipo
+centrado arriba, encima de los datos del negocio, a 224 px de ancho (≈ 35 mm sobre 512 px = 80 mm),
+con la proporción original (`height: auto`, máximo 224 px de alto). Si no hay logotipo, no se deja hueco.
+
+- **Ajustes → Plantillas de ticket → Logotipo del ticket**: casilla «Mostrar logotipo en el ticket»
+  (`pos.config.ptd_show_logo`, activa por defecto) e imagen propia opcional (`pos.config.ptd_ticket_logo`).
+- Prioridad: logotipo propio del diseñador → logotipo estándar del ticket de Odoo (`pos.config.logo`,
+  «Receipt logo»: el logo personalizado del TPV si «usar información de ticket personalizada» está activo,
+  si no el logo de la compañía). Así no hay que volver a subir el logo si ya está en la compañía.
+- En la plantilla: `image['ptd_logo']` (data URI base64, o `False`). Se carga con los datos del
+  `pos.config`, así que funciona sin conexión; en el servidor se calcula en `pos.order.receipt`.
+- Bases ya instaladas: las plantillas noupdate no se reescriben con `-u`, pero
+  `data/pos_ticket_template_upgrade.xml` ejecuta en cada actualización `_ptd_upgrade_logo_block`, que
+  sustituye el bloque de logo antiguo por el nuevo **solo** en las plantillas que lo conservan sin tocar.
+  Si editaste ese bloque a mano, cambia `image['logo']` por `image['ptd_logo']` en el editor.
 
 ## Uso
 
