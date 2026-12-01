@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lista -->
+    <record id="pos_ticket_template_view_list" model="ir.ui.view">
+        <field name="name">pos.ticket.template.list</field>
+        <field name="model">pos.ticket.template</field>
+        <field name="arch" type="xml">
+            <list string="Plantillas de ticket">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="type"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="template_key" optional="hide"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Búsqueda -->
+    <record id="pos_ticket_template_view_search" model="ir.ui.view">
+        <field name="name">pos.ticket.template.search</field>
+        <field name="model">pos.ticket.template</field>
+        <field name="arch" type="xml">
+            <search string="Plantillas de ticket">
+                <field name="name"/>
+                <field name="arch_content" string="Contenido"/>
+                <filter name="filter_pre_ticket" string="Pre-ticket" domain="[('type', '=', 'pre_ticket')]"/>
+                <filter name="filter_simplified" string="Factura simplificada" domain="[('type', '=', 'simplified')]"/>
+                <filter name="filter_full" string="Factura completa" domain="[('type', '=', 'full')]"/>
+                <separator/>
+                <filter name="filter_archived" string="Archivadas" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_type" string="Tipo" context="{'group_by': 'type'}"/>
+                    <filter name="group_company" string="Compañía" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Formulario con editor QWeb y ayuda de variables -->
+    <record id="pos_ticket_template_view_form" model="ir.ui.view">
+        <field name="name">pos.ticket.template.form</field>
+        <field name="model">pos.ticket.template</field>
+        <field name="arch" type="xml">
+            <form string="Plantilla de ticket">
+                <header>
+                    <button name="action_preview" type="object" string="Previsualizar" class="btn-primary"
+                            help="Renderiza la plantilla en el servidor con un pedido real del TPV."/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivada" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="p. ej. Factura simplificada cafetería"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="type"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="preview_order_id" options="{'no_create': True}"/>
+                            <field name="template_key" groups="base.group_no_one"/>
+                            <field name="view_id" groups="base.group_no_one"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Editor QWeb" name="editor">
+                            <field name="arch_content" widget="code" options="{'mode': 'xml'}" nolabel="1"/>
+                        </page>
+                        <page string="Variables disponibles" name="help">
+                            <div class="alert alert-info" role="status">
+                                El contenido se inserta dentro de <code>&lt;html id="pos-receipt"&gt;</code> con los estilos del
+                                ticket estándar de Odoo (clases <code>w-100</code>, <code>text-center</code>, <code>text-end</code>,
+                                <code>text-small</code>, <code>text-normal</code>, <code>text-large</code>, <code>text-huge</code>,
+                                <code>text-bold</code>, <code>mt-1..5</code>, <code>mb-1..5</code>, <code>font-monospace</code>...).
+                                La misma plantilla se renderiza en el servidor (Python) y en el TPV (JavaScript/OWL),
+                                por eso las expresiones deben funcionar en ambos.
+                            </div>
+                            <h3>Variables</h3>
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr><th>Variable</th><th>Contenido</th><th>Ejemplo</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>order</code></td>
+                                        <td>Datos del pedido (campos de pos.order cargados en el TPV): <code>pos_reference</code>, <code>name</code>, <code>tracking_number</code>, <code>state</code>, <code>amount_total</code>, <code>general_customer_note</code>...</td>
+                                        <td><code>&lt;t t-out="order.get('pos_reference')"/&gt;</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>lines</code></td>
+                                        <td>Lista de líneas. Cada línea: <code>qty</code>, <code>product_data['display_name']</code>, <code>unit_price</code>, <code>price_subtotal_incl</code> (importe formateado), <code>discount</code>, <code>customer_note</code>, <code>combo_parent_id</code>, <code>product_uom_name</code>.</td>
+                                        <td><code>&lt;t t-foreach="lines" t-as="line"&gt;&lt;div&gt;&lt;t t-out="line['qty']"/&gt; x &lt;t t-out="line['product_data']['display_name']"/&gt;&lt;/div&gt;&lt;/t&gt;</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>payments</code></td>
+                                        <td>Pagos: <code>payment_method_data['name']</code>, <code>amount</code> (formateado).</td>
+                                        <td><code>&lt;tr t-foreach="payments" t-as="payment"&gt;...&lt;/tr&gt;</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>extra_data</code></td>
+                                        <td>
+                                            Datos calculados: <code>prices</code> (<code>subtotal_amount</code>, <code>tax_amount</code>, <code>total_amount</code>,
+                                            <code>discount_amount</code>, <code>rounding_amount</code>, <code>taxes</code>: lista con <code>name</code>, <code>amount_base</code>, <code>amount</code>),
+                                            <code>formated_date_order</code>, <code>cashier_name</code>, <code>change_amount</code>, <code>vat_label</code>,
+                                            <code>invoice_name</code> (l10n_es_pos) y las de este módulo:
+                                            <code>ptd_ticket_type</code> (pre_ticket / simplified / full), <code>ptd_document_number</code>
+                                            (nº de factura o referencia del pedido), <code>ptd_simplified_limit</code>, <code>ptd_partner_has_vat</code>,
+                                            <code>ptd_partner_state_name</code>, <code>ptd_partner_country_name</code>.
+                                        </td>
+                                        <td><code>&lt;t t-out="extra_data['prices']['total_amount']"/&gt;</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>config</code></td>
+                                        <td>Configuración del TPV: <code>name</code>, <code>receipt_header</code>, <code>receipt_footer</code>, <code>phone</code>, <code>email</code>, <code>website</code>, <code>receipt_address</code>...</td>
+                                        <td><code>&lt;div t-if="config.get('receipt_footer')" t-out="config['receipt_footer']"/&gt;</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>company</code></td>
+                                        <td>Compañía emisora: <code>name</code>, <code>vat</code> (NIF), <code>street</code>, <code>street2</code>, <code>zip</code>, <code>city</code>, <code>phone</code>, <code>email</code>, <code>website</code>.</td>
+                                        <td><code>NIF: &lt;t t-out="company.get('vat')"/&gt;</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>partner</code></td>
+                                        <td>Cliente del pedido o <code>False</code> si no hay: <code>name</code>, <code>vat</code>, <code>street</code>, <code>street2</code>, <code>zip</code>, <code>city</code>, <code>email</code>, <code>phone</code>.</td>
+                                        <td><code>&lt;t t-if="partner"&gt;&lt;t t-out="partner.get('name')"/&gt;&lt;/t&gt;</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>image</code></td>
+                                        <td>Imágenes: <code>logo</code> (logo del ticket) e <code>invoice_qr_code</code> (QR de autofacturación).</td>
+                                        <td><code>&lt;img t-if="image.get('logo')" t-att-src="image['logo']"/&gt;</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>conditions</code></td>
+                                        <td>Indicadores: <code>basic_receipt</code> (ticket regalo), <code>simplified_receipt</code>, <code>display_qr_code</code>, <code>display_vat</code>, <code>module_pos_restaurant</code> y los de este módulo <code>ptd_is_pre_ticket</code>, <code>ptd_is_simplified</code>, <code>ptd_is_full</code>.</td>
+                                        <td><code>&lt;div t-if="not conditions.get('basic_receipt')"&gt;...&lt;/div&gt;</code></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <h3>Reglas para que funcione en servidor y TPV</h3>
+                            <ul>
+                                <li>Usa <code>t-out</code> para mostrar valores (escapa el HTML). <code>t-esc</code> se acepta y se convierte automáticamente a <code>t-out</code>.</li>
+                                <li>Directivas admitidas: <code>t-if</code>, <code>t-elif</code>, <code>t-else</code>, <code>t-foreach</code>/<code>t-as</code>, <code>t-out</code>, <code>t-set</code>/<code>t-value</code>, <code>t-att-*</code>, <code>t-attf-*</code>, <code>t-call</code>. No uses <code>t-field</code>, <code>t-options</code>, <code>t-raw</code> ni <code>t-groups</code>.</li>
+                                <li>Accede a los datos con corchetes: <code>order['name']</code>. Para claves que pueden no existir usa <code>.get('clave')</code> sin valor por defecto (p. ej. <code>extra_data.get('invoice_name')</code>).</li>
+                                <li>Operadores: <code>and</code>, <code>or</code>, <code>not</code>, <code>==</code>, <code>True</code>/<code>False</code> y <code>len(...)</code>. No escribas «and», «or» o «not» dentro de textos entre comillas en una expresión: pon el texto fuera de la directiva.</li>
+                                <li>El XML debe estar bien formado: cierra <code>&lt;br/&gt;</code> e <code>&lt;img/&gt;</code> y usa <code>&amp;#160;</code> en lugar de <code>&amp;nbsp;</code>.</li>
+                                <li>Antes de recorrer una lista opcional, compruébala: <code>&lt;t t-if="extra_data['prices'].get('taxes')"&gt;...</code></li>
+                                <li>Puedes reutilizar bloques estándar: <code>&lt;t t-call="point_of_sale.pos_order_receipt_header"/&gt;</code> o <code>&lt;t t-call="point_of_sale.pos_order_receipt_footer"/&gt;</code>.</li>
+                            </ul>
+                        </page>
+                        <page string="Vista previa" name="preview">
+                            <div class="text-muted mb-2">Pulsa «Previsualizar» para renderizar la plantilla con un pedido real (render en servidor).</div>
+                            <div class="d-flex justify-content-center">
+                                <div style="width: 512px; border: 1px solid #ccc; padding: 4px; background: #fff;">
+                                    <field name="preview_html" nolabel="1" widget="html" options="{'sandboxedPreview': true}"/>
+                                </div>
+                            </div>
+                        </page>
+                        <page string="Notas" name="notes">
+                            <field name="description" nolabel="1" placeholder="Notas internas sobre esta plantilla..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Acción y menú: Punto de venta > Configuración > Plantillas de ticket -->
+    <record id="action_pos_ticket_template" model="ir.actions.act_window">
+        <field name="name">Plantillas de ticket</field>
+        <field name="res_model">pos.ticket.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="pos_ticket_template_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Crea una plantilla de ticket</p>
+            <p>Diseña en QWeb el pre-ticket, la factura simplificada y la factura completa del TPV
+               y selecciónalas en los ajustes de cada punto de venta.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_pos_ticket_template"
+              name="Plantillas de ticket"
+              parent="point_of_sale.menu_point_config_product"
+              action="action_pos_ticket_template"
+              sequence="15"
+              groups="point_of_sale.group_pos_manager"/>
+</odoo>

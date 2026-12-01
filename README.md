@@ -92,3 +92,63 @@ pos_cajas_custom/
   el ajuste del módulo.
 
 Licencia: LGPL-3.
+
+---
+
+# Módulo `pos_ticket_designer`: diseñador de plantillas de ticket
+
+Plantillas QWeb editables para los tickets del TPV de Odoo 20, con tres tipos:
+
+| Tipo | Cuándo se imprime |
+|------|-------------------|
+| **Pre-ticket / pro forma** | Antes de cobrar (botón «Cuenta» / imprimir el pedido sin pagar). Incluye la leyenda «DOCUMENTO NO VÁLIDO COMO FACTURA». |
+| **Factura simplificada** | Tras el cobro, cuando no corresponde factura completa. Muestra nº de factura simplificada, NIF del emisor, desglose de IVA e «IVA incluido». |
+| **Factura completa** | Tras el cobro si el pedido se marca «Facturar», si el cliente tiene NIF (opcional) o si el importe supera el límite de la factura simplificada. Incluye nombre, NIF y dirección del cliente. |
+
+## Estructura
+
+```
+pos_ticket_designer/
+├── __init__.py / __manifest__.py / hooks.py
+├── security/ir.model.access.csv             # Lectura usuario TPV, escritura responsable TPV
+├── data/pos_ticket_template_data.xml         # 3 plantillas por defecto (noupdate)
+├── models/
+│   ├── pos_ticket_template.py   # Modelo pos.ticket.template + vista QWeb sincronizada + vista previa
+│   ├── pos_config.py            # Plantilla por tipo, límite y regla «completa si hay NIF»
+│   ├── res_config_settings.py   # Campos related para Ajustes
+│   ├── pos_session.py           # Carga pos.ticket.template en el TPV
+│   ├── ir_ui_view.py            # Envía el QWeb de las plantillas elegidas al TPV
+│   └── pos_order_receipt.py     # Tipo de ticket + render en servidor con fallback
+├── views/
+│   ├── pos_ticket_template_views.xml   # Lista, búsqueda, formulario con editor y ayuda, menú
+│   └── res_config_settings_views.xml   # Bloque «Plantillas de ticket» en Ajustes del TPV
+└── static/src/app/
+    ├── utils/generate_printer_data.js   # Calcula tipo de ticket y plantilla en el TPV
+    └── plugins/pos_ticket_printer_plugin.js  # Imprime con la plantilla elegida (fallback estándar)
+```
+
+## Cómo funciona
+
+- Cada plantilla guarda su cuerpo QWeb y lo sincroniza con una vista QWeb (`ir.ui.view`,
+  clave `pos_ticket_designer.ticket_template_<id>`), envuelta en `<html id="pos-receipt">` con los
+  estilos estándar del ticket.
+- Odoo 20 ya renderiza el ticket con plantillas QWeb del servidor que el TPV convierte a OWL
+  (`registerPythonTemplate`). El módulo añade las plantillas elegidas a esa carga, de modo que el
+  TPV las imprime con el mismo flujo estándar: iframe → imagen → impresora ESC/POS (o impresión web).
+- En el servidor (ticket por e-mail, impresión desde backend) se usa la misma vista con `ir.qweb`.
+- Si no hay plantilla seleccionada, la plantilla no se carga o su render falla, se usa el ticket
+  estándar de Odoo.
+
+## Uso
+
+1. **Punto de venta → Configuración → Plantillas de ticket**: edita o duplica las plantillas (pestaña
+   «Editor QWeb»; la pestaña «Variables disponibles» explica `order`, `lines`, `payments`, `extra_data`,
+   `config`, `company`, `partner`, `image` y `conditions`). Botón **Previsualizar** para verlas con un
+   pedido real.
+2. **Punto de venta → Configuración → Ajustes → Plantillas de ticket**: elige la plantilla de cada tipo
+   para el TPV, el límite de la factura simplificada (400 € por defecto) y si se emite factura completa
+   cuando el cliente tiene NIF.
+3. Cierra y vuelve a abrir la sesión del TPV (o recarga) para cargar los cambios.
+
+Depende solo de `point_of_sale`; si `l10n_es_pos` está instalado se respeta su decisión de factura
+simplificada, su número de factura y el límite configurado en la compañía.

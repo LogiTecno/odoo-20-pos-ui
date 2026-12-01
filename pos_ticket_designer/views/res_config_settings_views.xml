@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Bloque «Plantillas de ticket» en Ajustes > Punto de venta (por TPV seleccionado) -->
+    <record id="res_config_settings_view_form_ticket_designer" model="ir.ui.view">
+        <field name="name">res.config.settings.form.pos_ticket_designer</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_bills_and_receipts_section']" position="after">
+                <block title="Plantillas de ticket" id="pos_ticket_designer_section">
+                    <setting id="ptd_templates" string="Plantillas por tipo de ticket"
+                             help="Plantilla QWeb usada en cada caso. Vacío = ticket estándar de Odoo.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="pos_ptd_pre_ticket_template_id" string="Pre-ticket / pro forma" class="col-lg-5 o_light_label"/>
+                                <field name="pos_ptd_pre_ticket_template_id" options="{'no_create': True}"/>
+                            </div>
+                            <div class="row">
+                                <label for="pos_ptd_simplified_template_id" string="Factura simplificada" class="col-lg-5 o_light_label"/>
+                                <field name="pos_ptd_simplified_template_id" options="{'no_create': True}"/>
+                            </div>
+                            <div class="row">
+                                <label for="pos_ptd_full_template_id" string="Factura completa" class="col-lg-5 o_light_label"/>
+                                <field name="pos_ptd_full_template_id" options="{'no_create': True}"/>
+                            </div>
+                            <div class="mt8">
+                                <button name="%(pos_ticket_designer.action_pos_ticket_template)d" icon="oi-arrow-right" type="action"
+                                        string="Editar plantillas de ticket" class="btn-link"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="ptd_rules" string="Cuándo se usa la factura completa"
+                             help="Tras el cobro se imprime la factura completa si el pedido se factura, si el cliente tiene NIF (opcional) o si se supera el límite; si no, la simplificada.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="pos_ptd_simplified_invoice_limit" string="Límite simplificada (IVA incl.)" class="col-lg-6 o_light_label"/>
+                                <field name="pos_ptd_simplified_invoice_limit" class="oe_inline"/>
+                            </div>
+                            <div class="row">
+                                <label for="pos_ptd_full_if_partner_vat" string="Completa si el cliente tiene NIF" class="col-lg-6 o_light_label"/>
+                                <field name="pos_ptd_full_if_partner_vat"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>
