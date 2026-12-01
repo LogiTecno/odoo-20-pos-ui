@@ -1,0 +1,34 @@
+// Selector de categorías paginado: sin scrollbar y con tamaños/fuentes configurables.
+.category-list.pos-cajas-paged {
+    grid-template-columns: repeat(auto-fill, minmax(var(--cajas-cat-w, 115px), 1fr));
+    max-height: none !important;
+    overflow: hidden !important;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    .category-button {
+        // Odoo fija ancho/alto en línea (style); los sustituimos por las variables.
+        height: var(--cajas-cat-h, 4rem) !important;
+        width: auto !important;
+        min-width: 0 !important;
+        font-family: var(--cajas-cat-font);
+        font-size: var(--cajas-cat-font-size);
+    }
+
+    // Botonera de paginación: ocupa toda la fila y se alinea abajo a la derecha.
+    .cajas-category-pager {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        align-items: stretch;
+        gap: map-get($spacers, 2);
+
+        .btn {
+            min-height: 2.75rem;
+            min-width: 7.5rem;
+        }
+    }
+}

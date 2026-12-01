@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Pestaña «Diseño TPV Cajas» en el formulario de configuración del TPV -->
+    <record id="pos_config_view_form_cajas" model="ir.ui.view">
+        <field name="name">pos.config.form.pos_cajas_custom</field>
+        <field name="model">pos.config</field>
+        <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='configuration']" position="after">
+                <page string="Diseño TPV Cajas" name="pos_cajas_custom">
+                    <group>
+                        <group string="Categorías">
+                            <field name="cajas_categories_per_page"/>
+                            <field name="cajas_category_order"/>
+                            <field name="cajas_category_button_size"/>
+                            <field name="cajas_category_button_width" invisible="cajas_category_button_size != 'custom'"/>
+                            <field name="cajas_category_button_height" invisible="cajas_category_button_size != 'custom'"/>
+                            <field name="cajas_category_font_family"/>
+                            <field name="cajas_category_font_custom" invisible="cajas_category_font_family != 'custom'"
+                                   placeholder="'Open Sans', sans-serif"/>
+                            <field name="cajas_category_font_size"/>
+                        </group>
+                        <group string="Productos">
+                            <field name="cajas_product_order"/>
+                            <field name="cajas_product_button_size"/>
+                            <field name="cajas_product_button_width" invisible="cajas_product_button_size != 'custom'"/>
+                            <field name="cajas_product_button_height" invisible="cajas_product_button_size != 'custom'"/>
+                            <field name="cajas_product_font_family"/>
+                            <field name="cajas_product_font_custom" invisible="cajas_product_font_family != 'custom'"
+                                   placeholder="'Open Sans', sans-serif"/>
+                            <field name="cajas_product_font_size"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

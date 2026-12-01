@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Bloque «Diseño TPV Cajas» en Ajustes > Punto de venta (se aplica al TPV seleccionado) -->
+    <record id="res_config_settings_view_form_cajas" model="ir.ui.view">
+        <field name="name">res.config.settings.form.pos_cajas_custom</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_interface_section']" position="after">
+                <block title="Diseño TPV Cajas" id="pos_cajas_custom_section">
+                    <setting id="pos_cajas_category_pagination" string="Paginación de categorías"
+                             help="Sustituye el scroll del selector de categorías por páginas con botón «Siguiente». 0 = sin paginar.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="pos_cajas_categories_per_page" string="Categorías por página" class="col-lg-5 o_light_label"/>
+                                <field name="pos_cajas_categories_per_page" class="oe_inline"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="pos_cajas_sorting" string="Ordenación"
+                             help="Alfabético (por defecto) o por secuencia manual (1, 2, 3...). A igual secuencia se ordena por nombre.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="pos_cajas_category_order" string="Categorías" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_category_order" class="oe_inline"/>
+                            </div>
+                            <div class="row">
+                                <label for="pos_cajas_product_order" string="Productos" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_product_order" class="oe_inline"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="pos_cajas_category_buttons" string="Botones de categoría"
+                             help="Tamaño y fuente de los botones de categoría del TPV.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="pos_cajas_category_button_size" string="Tamaño" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_category_button_size" class="oe_inline"/>
+                            </div>
+                            <div class="row" invisible="pos_cajas_category_button_size != 'custom'">
+                                <label for="pos_cajas_category_button_width" string="Ancho (px)" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_category_button_width" class="oe_inline"/>
+                            </div>
+                            <div class="row" invisible="pos_cajas_category_button_size != 'custom'">
+                                <label for="pos_cajas_category_button_height" string="Alto (px)" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_category_button_height" class="oe_inline"/>
+                            </div>
+                            <div class="row">
+                                <label for="pos_cajas_category_font_family" string="Fuente" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_category_font_family" class="oe_inline"/>
+                            </div>
+                            <div class="row" invisible="pos_cajas_category_font_family != 'custom'">
+                                <label for="pos_cajas_category_font_custom" string="Familia CSS" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_category_font_custom" class="oe_inline" placeholder="'Open Sans', sans-serif"/>
+                            </div>
+                            <div class="row">
+                                <label for="pos_cajas_category_font_size" string="Tamaño letra (px)" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_category_font_size" class="oe_inline"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="pos_cajas_product_buttons" string="Botones de producto"
+                             help="Tamaño y fuente de las tarjetas de producto del TPV.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="pos_cajas_product_button_size" string="Tamaño" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_product_button_size" class="oe_inline"/>
+                            </div>
+                            <div class="row" invisible="pos_cajas_product_button_size != 'custom'">
+                                <label for="pos_cajas_product_button_width" string="Ancho (px)" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_product_button_width" class="oe_inline"/>
+                            </div>
+                            <div class="row" invisible="pos_cajas_product_button_size != 'custom'">
+                                <label for="pos_cajas_product_button_height" string="Alto (px)" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_product_button_height" class="oe_inline"/>
+                            </div>
+                            <div class="row">
+                                <label for="pos_cajas_product_font_family" string="Fuente" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_product_font_family" class="oe_inline"/>
+                            </div>
+                            <div class="row" invisible="pos_cajas_product_font_family != 'custom'">
+                                <label for="pos_cajas_product_font_custom" string="Familia CSS" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_product_font_custom" class="oe_inline" placeholder="'Open Sans', sans-serif"/>
+                            </div>
+                            <div class="row">
+                                <label for="pos_cajas_product_font_size" string="Tamaño letra (px)" class="col-lg-4 o_light_label"/>
+                                <field name="pos_cajas_product_font_size" class="oe_inline"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

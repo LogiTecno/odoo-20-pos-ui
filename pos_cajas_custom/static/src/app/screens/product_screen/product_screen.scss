@@ -1,0 +1,17 @@
+// Tarjetas de producto con tamaño y fuente configurables.
+.product-screen.pos-cajas-custom {
+    .product-list:not(.category-list) {
+        grid-template-columns: repeat(auto-fill, minmax(var(--cajas-prod-w, 160px), 1fr));
+
+        .product {
+            min-height: var(--cajas-prod-h, 6rem);
+            font-family: var(--cajas-prod-font);
+            font-size: var(--cajas-prod-font-size);
+
+            .product-name {
+                font-family: inherit;
+                font-size: inherit;
+            }
+        }
+    }
+}

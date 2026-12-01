@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Muestra el campo estándar «Secuencia» en el formulario de categoría del TPV -->
+    <record id="product_pos_category_form_view_cajas" model="ir.ui.view">
+        <field name="name">pos.category.form.pos_cajas_custom</field>
+        <field name="model">pos.category</field>
+        <field name="inherit_id" ref="point_of_sale.product_pos_category_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='parent_id']" position="after">
+                <field name="sequence" string="Secuencia"
+                       help="Orden manual en el TPV (1, 2, 3...) cuando el modo de orden de categorías es «Por secuencia»."/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

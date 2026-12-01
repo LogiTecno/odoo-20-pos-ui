@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!--
+        Herencia del template point_of_sale.CategorySelector:
+        - Quita el scroll horizontal/vertical (clase pos-cajas-paged, ver SCSS).
+        - Muestra solo las categorías de la página actual.
+        - Añade los botones «Anterior» / «Siguiente» abajo a la derecha.
+    -->
+    <t t-name="pos_cajas_custom.CategorySelector" t-inherit="point_of_sale.CategorySelector" t-inherit-mode="extension">
+        <xpath expr="//div[contains(@t-attf-class, 'category-list')]" position="attributes">
+            <attribute name="t-attf-class">product-list category-list pos-cajas-paged d-grid p-2 gap-2</attribute>
+        </xpath>
+        <xpath expr="//t[@t-as='category']" position="before">
+            <t t-set="cajasPagination" t-value="this.cajasGetPagination()"/>
+        </xpath>
+        <xpath expr="//t[@t-as='category']" position="attributes">
+            <attribute name="t-foreach">cajasPagination.items</attribute>
+        </xpath>
+        <xpath expr="//button[hasclass('category-button')]" position="attributes">
+            <attribute name="t-on-click">() => this.cajasSelectCategory(category.id)</attribute>
+        </xpath>
+        <xpath expr="//t[@t-as='category']" position="after">
+            <div t-if="cajasPagination.pageCount > 1" class="cajas-category-pager">
+                <span class="cajas-category-pager-info text-muted small me-auto align-self-center">
+                    Página <t t-out="cajasPagination.page + 1"/> / <t t-out="cajasPagination.pageCount"/>
+                </span>
+                <button type="button" class="btn btn-secondary cajas-category-prev"
+                        t-on-click="() => this.cajasPrevPage(cajasPagination)"
+                        title="Página anterior de categorías">
+                    <i class="fa fa-chevron-left me-1" aria-hidden="true"/>Anterior
+                </button>
+                <button type="button" class="btn btn-primary cajas-category-next"
+                        t-on-click="() => this.cajasNextPage(cajasPagination)"
+                        title="Página siguiente de categorías (desde la última vuelve a la primera)">
+                    Siguiente<i class="fa fa-chevron-right ms-1" aria-hidden="true"/>
+                </button>
+            </div>
+        </xpath>
+    </t>
+</templates>
